@@ -16,7 +16,8 @@
   import { LaneInput } from './play/LaneInput.svelte';
   import { findTargetNote } from './play/findTargetNote';
   import { findMissedNotes } from './play/findMissedNotes';
-  import type { Judgement, Note, Track } from '../types';
+  import { INITIAL_SCORE_STATE, applyJudgement } from './play/applyJudgement';
+  import type { Judgement, Note, ScoreState, Track } from '../types';
 
   let { track }: { track: Track } = $props();
 
@@ -30,6 +31,8 @@
   const judged = new SvelteMap<Note, Judgement>();
   // レーンごとの最新の判定の結果
   const results = $state<(JudgementResult | undefined)[]>(Array(LANE_COUNT).fill(undefined));
+  // スコアの状態。applyJudgement が新しいオブジェクトを返すため $state.raw で持つ
+  let scoreState = $state.raw<ScoreState>(INITIAL_SCORE_STATE);
 
   // 表示するノーツ。押下で判定されたノーツは消し、Miss のノーツは下端まで流す
   const visibleNotes = $derived(
@@ -42,6 +45,8 @@
   function setResult(note: Note, judgement: Judgement, time: number) {
     judged.set(note, judgement);
     results[note.lane] = { judgement, audioTime: time };
+    // 押下の判定・Miss の検出の両方から呼ばれるため、スコアの更新はここで行う
+    scoreState = applyJudgement(scoreState, judgement);
   }
 
   function press(lane: number) {
@@ -76,6 +81,8 @@
 
   // 配置（論理座標）。レーンは判定バーの中央を原点として描画されるため、判定バーと同じ位置を指定する
   const CENTER_X = SCENE_WIDTH / 2;
+  // スコア・コンボの表示位置（右揃えの右端の x）
+  const SCORE_X = SCENE_WIDTH - 8;
 </script>
 
 <svg viewBox="0 0 {SCENE_WIDTH} {SCENE_HEIGHT}" {@attach laneInput.attach}>
@@ -110,11 +117,19 @@
     <g transform="translate({CENTER_X} {JUDGEMENT_BAR_Y})">
       <Notes {audioTime} notes={visibleNotes} />
     </g>
-    <!-- 判定の結果はノーツに隠れないよう最前面に置く -->
+    <!-- 判定の結果はノーツに隠れないよう、ノーツの上に置く -->
     <g transform="translate({CENTER_X} {JUDGEMENT_BAR_Y})">
       <JudgementResults {audioTime} {results} />
     </g>
   {/if}
+
+  <!-- スコア・コンボは最前面に置く -->
+  <text class="score" x={SCORE_X} y="24" fill="#fff" font-size="14" text-anchor="end">
+    score: {scoreState.score}
+  </text>
+  <text class="score" x={SCORE_X} y="44" fill="#fff" font-size="14" text-anchor="end">
+    combo: {scoreState.combo}
+  </text>
 
   <!-- 開発時のみ、再生位置の確認用に表示する -->
   {#if import.meta.env.DEV && audioTime !== undefined}
@@ -129,6 +144,11 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .score {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
   }
 
   .debug {

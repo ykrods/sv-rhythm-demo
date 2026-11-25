@@ -34,3 +34,15 @@ export type Judgement = 'great' | 'good' | 'bad' | 'miss';
 
 /** Scene（Stage 上に表示される画面の単位）の識別子 */
 export type SceneId = 'title' | 'play';
+
+/** スコアの状態（スコア・コンボ・判定の結果ごとの件数） */
+export type ScoreState = {
+  /** スコアの合計 */
+  readonly score: number;
+  /** 現在のコンボ数 */
+  readonly combo: number;
+  /** プレイ中の最大コンボ数 */
+  readonly maxCombo: number;
+  /** 判定の結果ごとの件数 */
+  readonly counts: Readonly<Record<Judgement, number>>;
+};
