@@ -33,7 +33,7 @@ export type TrackData = Omit<Track, 'audioContext' | 'source'>;
 export type Judgement = 'great' | 'good' | 'bad' | 'miss';
 
 /** Scene（Stage 上に表示される画面の単位）の識別子 */
-export type SceneId = 'title' | 'play';
+export type SceneId = 'title' | 'play' | 'result';
 
 /** スコアの状態（スコア・コンボ・判定の結果ごとの件数） */
 export type ScoreState = {

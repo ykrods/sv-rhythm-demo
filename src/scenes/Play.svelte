@@ -17,12 +17,15 @@
   import { findTargetNote } from './play/findTargetNote';
   import { findMissedNotes } from './play/findMissedNotes';
   import { INITIAL_SCORE_STATE, applyJudgement } from './play/applyJudgement';
+  import { isPlayFinished } from './play/isPlayFinished';
   import type { Judgement, Note, ScoreState, Track } from '../types';
 
-  let { track }: { track: Track } = $props();
+  let { track, onfinish }: { track: Track; onfinish: (score: ScoreState) => void } = $props();
 
   const trackLeadIn = $derived(leadIn(track));
   const trackBarDuration = $derived(barDuration(track.bpm, track.beatsPerBar));
+  // 曲の長さ(ms)。source.buffer は startTrack で必ず設定されるため、null の場合は 0 として扱う
+  const trackDuration = $derived((track.source.buffer?.duration ?? 0) * 1000);
 
   // 音声の先頭を 0 とする再生位置(ms)。leadIn の間は負の値になる
   let audioTime = $state<number>();
@@ -60,6 +63,9 @@
   }
   const laneInput = new LaneInput(press);
 
+  // Play の終了を通知済みかどうか
+  let finished = false;
+
   $effect(() => {
     let frameId = 0;
     const update = () => {
@@ -67,6 +73,11 @@
       audioTime = time;
       for (const note of findMissedNotes(track.notes, judged, time)) {
         setResult(note, 'miss', time);
+      }
+      // 遷移後もフェードの間は Play が残り rAF が動くため、通知は 1 回だけ行う
+      if (!finished && isPlayFinished(time, trackDuration)) {
+        finished = true;
+        onfinish(scoreState);
       }
       frameId = requestAnimationFrame(update);
     };

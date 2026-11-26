@@ -2,15 +2,27 @@
   import { fade } from 'svelte/transition';
   import Title from './scenes/Title.svelte';
   import Play from './scenes/Play.svelte';
-  import type { SceneId, Track } from './types';
+  import Result from './scenes/Result.svelte';
+  import type { SceneId, ScoreState, Track } from './types';
 
   let scene: SceneId = $state('title');
   // AudioContext などを深いリアクティブにする必要はないため $state.raw とする
   let track: Track | undefined = $state.raw();
+  // Play の終了時のスコアの状態。不変のオブジェクトのため $state.raw とする
+  let score: ScoreState | undefined = $state.raw();
 
   function handleStart(startedTrack: Track) {
     track = startedTrack;
     scene = 'play';
+  }
+
+  function handleFinish(finishedScore: ScoreState) {
+    score = finishedScore;
+    scene = 'result';
+  }
+
+  function handleBack() {
+    scene = 'title';
   }
 </script>
 
@@ -21,7 +33,11 @@
     </div>
   {:else if scene === 'play' && track}
     <div class="screen" transition:fade>
-      <Play {track} />
+      <Play {track} onfinish={handleFinish} />
+    </div>
+  {:else if scene === 'result' && score}
+    <div class="screen" transition:fade>
+      <Result {score} onback={handleBack} />
     </div>
   {/if}
 </div>

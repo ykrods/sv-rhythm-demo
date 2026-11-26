@@ -1,27 +1,32 @@
 <script lang="ts">
-  let { onstart }: { onstart: () => void } = $props();
+  let { label, onpress }: { label: string; onpress: () => void } = $props();
+
+  // Scene の切り替えのフェード中は同じボタンが同時に複数表示されるため、<defs> の id を一意にする
+  const uid = $props.id();
+  const gradientId = `button-gradient-${uid}`;
+  const glowId = `button-glow-${uid}`;
 
   const WIDTH = 240;
   const HEIGHT = 64;
   const LEFT = -WIDTH / 2;
   const TOP = -HEIGHT / 2;
 
-  // Space は Title のウィンドウのリスナで扱うため、ここでは Enter のみ扱う
+  // Space などフォーカスに関わらない操作は Scene のウィンドウのリスナで扱うため、ここでは Enter のみ扱う
   function handleKeydown(event: KeyboardEvent) {
     if (event.key !== 'Enter') return;
     event.preventDefault();
-    onstart();
+    onpress();
   }
 </script>
 
 <!-- ボタンの中心を原点 (0, 0) として描画する -->
 <g>
   <defs>
-    <linearGradient id="title-button-gradient" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#2f6bff" />
       <stop offset="1" stop-color="#a43cff" />
     </linearGradient>
-    <filter id="title-button-glow" x="-20%" y="-50%" width="140%" height="200%">
+    <filter id={glowId} x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="3" result="blur" />
       <feMerge>
         <feMergeNode in="blur" />
@@ -35,8 +40,8 @@
     class="button"
     role="button"
     tabindex="0"
-    aria-label="Start"
-    onclick={onstart}
+    aria-label={label}
+    onclick={onpress}
     onkeydown={handleKeydown}
   >
     <rect
@@ -45,10 +50,10 @@
       width={WIDTH}
       height={HEIGHT}
       rx="16"
-      fill="url(#title-button-gradient)"
+      fill="url(#{gradientId})"
       stroke="#fff"
       stroke-width="2"
-      filter="url(#title-button-glow)"
+      filter="url(#{glowId})"
     />
     <!-- ホバー・押下時に明るくするための重ね塗り -->
     <rect class="highlight" x={LEFT} y={TOP} width={WIDTH} height={HEIGHT} rx="16" fill="#fff" />
@@ -61,7 +66,7 @@
       text-anchor="middle"
       dominant-baseline="central"
     >
-      START
+      {label}
     </text>
   </g>
 </g>

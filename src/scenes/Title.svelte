@@ -2,7 +2,7 @@
   import { SCENE_WIDTH, SCENE_HEIGHT } from '../lib/scene';
   import bgUrl from '../assets/bg.webp';
   import Logo from './title/Logo.svelte';
-  import StartButton from './title/StartButton.svelte';
+  import Button from '../lib/Button.svelte';
   import { loadAudioBuffer } from './title/loadAudioBuffer';
   import { startTrack } from './title/startTrack';
   import { loadTrackData } from './title/loadTrackData';
@@ -107,7 +107,7 @@
     <Logo />
   </g>
   <g transform="translate({CENTER_X} {BUTTON_Y})">
-    <StartButton onstart={handleStart} />
+    <Button label="START" onpress={handleStart} />
   </g>
   <text
     class="hint"
