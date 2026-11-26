@@ -30,8 +30,9 @@ tmp/         # 一時的なファイル（AIエージェントは明示的な指
 ```
 App.svelte
  └ Stage（div.stage。9:16 で中央配置）
-    ├ scenes/Title.svelte  … <svg viewBox="0 0 360 640">
-    └ scenes/Play.svelte   … <svg viewBox="0 0 360 640">
+    ├ scenes/Title.svelte   … <svg viewBox="0 0 360 640">
+    ├ scenes/Play.svelte    … <svg viewBox="0 0 360 640">
+    └ scenes/Result.svelte  … <svg viewBox="0 0 360 640">
 ```
 
 - 9:16 の比率・中央配置は Stage（HTML / CSS）が担い、Scene は Stage いっぱいに要素を広げるだけにする
@@ -70,9 +71,10 @@ App.svelte
 
 #### 配置
 - 1 つの Scene でのみ使う関数などは `src/scenes/<Scene 名のスネークケース>/` に置く
-  - 例: `src/scenes/title/StartButton.svelte`、`src/scenes/play/lane.ts`
+  - 例: `src/scenes/title/Logo.svelte`、`src/scenes/play/lane.ts`
 - 複数の Scene で使う関数など、またはアプリケーションの特定の機能に依らない共通の関数などは `src/lib/` に置く
   - 例: 画面サイズは特定の機能に依らず共通なため、`src/lib/scene.ts` に定義する
+  - 例: Title と Result で使うボタンは `src/lib/Button.svelte` に置く
   - 例: architecture や共通仕様で「このアプリでは日付を以下のフォーマットで表示する」などと定められた場合、日付をフォーマットする関数を `src/lib/` に置く
 - `src/scenes/<Scene 名のスネークケース>/` にはコンポーネントと関数など（`.ts`）を混在させてよい
   - ブラウザ API に依存するかどうかで、ディレクトリを分けない
