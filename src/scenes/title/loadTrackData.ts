@@ -1,6 +1,6 @@
 import type { TrackData } from '../../types';
-import sampleTrack from '../../assets/sample.track.json';
-import sampleUrl from '../../assets/sample.mp3';
+import sampleTrack from '../../assets/def2.track.json';
+import sampleUrl from '../../assets/def2.mp3';
 
 /**
  * Track のマスターデータを読み込む
