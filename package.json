@@ -1,0 +1,38 @@
+{
+  "name": "sv-rhythm-demo",
+  "version": "0.0.0",
+  "description": "A Rhythm game demo built with Svelte",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "lint": "biome lint",
+    "test": "vitest run",
+    "check-deps": "node scripts/check-deps.ts",
+    "verify": "node scripts/verify.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@playwright/cli": "0.1.22",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/node": "^26.6.5",
+    "svelte": "^5.57.2",
+    "svelte-check": "^4.7.6",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4"
+  },
+  "author": "ykrods",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ykrods/sv-rhythm-demo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ykrods/sv-rhythm-demo/issues"
+  },
+  "homepage": "https://github.com/ykrods/sv-rhythm-demo"
+}

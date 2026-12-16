@@ -1,0 +1,76 @@
+<script lang="ts">
+  import { SCENE_HEIGHT, SCENE_WIDTH } from '../../lib/scene';
+  import { JUDGEMENT_BAR_Y, LANE_COUNT, LANE_FADE_LENGTH, LANE_WIDTH } from './lane';
+  import { project } from './project';
+  import { LANE_BOTTOM_DEPTH, LANE_TOP_DEPTH } from './laneDepth';
+
+  // 奥行きのない座標での、レーン全体の左右端の x
+  const LEFT = -SCENE_WIDTH / 2;
+  const RIGHT = SCENE_WIDTH / 2;
+
+  const topY = project(0, LANE_TOP_DEPTH).y;
+
+  const backgroundPoints = [
+    project(LEFT, LANE_TOP_DEPTH),
+    project(RIGHT, LANE_TOP_DEPTH),
+    project(RIGHT, LANE_BOTTOM_DEPTH),
+    project(LEFT, LANE_BOTTOM_DEPTH),
+  ]
+    .map((p) => `${p.x},${p.y}`)
+    .join(' ');
+
+  // レーンの両端と間の境界線
+  const borders = Array.from({ length: LANE_COUNT + 1 }, (_, i) => {
+    const x = LEFT + LANE_WIDTH * i;
+    return { top: project(x, LANE_TOP_DEPTH), bottom: project(x, LANE_BOTTOM_DEPTH) };
+  });
+</script>
+
+<!-- 例外: 判定バーの中央を原点 (0, 0) として描画する（投影の基準が判定バーのため） -->
+<g>
+  <defs>
+    <filter id="play-lanes-glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <linearGradient
+      id="play-lanes-fade-gradient"
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1={topY}
+      x2="0"
+      y2={topY + LANE_FADE_LENGTH}
+    >
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity="1" />
+    </linearGradient>
+    <mask
+      id="play-lanes-fade"
+      maskUnits="userSpaceOnUse"
+      x={-SCENE_WIDTH}
+      y={-JUDGEMENT_BAR_Y}
+      width={SCENE_WIDTH * 2}
+      height={SCENE_HEIGHT}
+    >
+      <rect
+        x={-SCENE_WIDTH}
+        y={-JUDGEMENT_BAR_Y}
+        width={SCENE_WIDTH * 2}
+        height={SCENE_HEIGHT}
+        fill="url(#play-lanes-fade-gradient)"
+      />
+    </mask>
+  </defs>
+
+  <g mask="url(#play-lanes-fade)">
+    <polygon points={backgroundPoints} fill="#0a0a2e" fill-opacity="0.6" />
+    <g stroke="#4fc3ff" stroke-width="1.5" filter="url(#play-lanes-glow)">
+      {#each borders as { top, bottom }, i (i)}
+        <line x1={top.x} y1={top.y} x2={bottom.x} y2={bottom.y} />
+      {/each}
+    </g>
+  </g>
+</g>

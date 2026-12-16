@@ -1,0 +1,22 @@
+{
+  "name": "sv-rhythm-demo",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": {},
+    "ghcr.io/stu-bell/devcontainer-features/claude-code:0": {}
+  },
+  "workspaceFolder": "/workspaces/sv-rhythm-demo",
+  "remoteUser": "vscode",
+  "mounts": [
+    "source=devcontainerdemo-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "postCreateCommand": ".devcontainer/post_create.sh",
+  "forwardPorts": [5173],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "svelte.svelte-vscode"
+      ]
+    }
+  }
+}
